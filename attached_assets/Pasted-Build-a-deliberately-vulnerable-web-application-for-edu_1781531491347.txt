@@ -1,0 +1,80 @@
+Build a deliberately vulnerable web application for educational purposes based on the OWASP Web Security Testing Guide (WSTG) and OWASP Top 10.
+
+Technology Stack
+Backend: Node.js + Express
+Frontend: HTML, CSS, JavaScript, Bootstrap
+Database: SQLite
+Authentication: Session-based login
+Single-command startup
+Application Theme
+
+Create an Employee Management Portal with:
+
+Login and Registration
+User Dashboard
+Employee Directory
+Employee Profile View
+File Upload
+Admin Panel
+Search Functionality
+Password Reset
+Report Export (CSV)
+Security Training Requirements
+
+Implement the following vulnerabilities intentionally and label each one in comments:
+
+Authentication Vulnerabilities
+Weak password policy
+Default admin account (admin/admin123)
+User enumeration during login
+Weak password reset process
+Session fixation vulnerability
+Access Control Vulnerabilities
+IDOR in employee profile access
+Missing authorization checks
+Privilege escalation via parameter tampering
+Forced browsing to admin pages
+Injection Vulnerabilities
+SQL Injection in login
+SQL Injection in search feature
+Command Injection in diagnostics page
+LDAP Injection simulation
+Server-Side Template Injection
+XSS Vulnerabilities
+Reflected XSS
+Stored XSS
+DOM-based XSS
+CSRF
+Missing CSRF protection on sensitive actions
+File Upload Vulnerabilities
+Unrestricted file upload
+Dangerous file extension acceptance
+SSRF
+URL fetch feature vulnerable to SSRF
+Security Misconfiguration
+Directory listing enabled
+Verbose error messages
+Exposed backup files
+Missing security headers
+Sensitive Data Exposure
+Passwords stored in plaintext
+Sensitive information in comments
+Hardcoded API keys
+Exposed configuration files
+Business Logic Vulnerabilities
+Price manipulation
+Coupon abuse
+Race condition example
+Educational Features
+Create a README explaining each vulnerability.
+Create a separate "Hints" page describing how to discover each vulnerability.
+Add a difficulty level (Easy, Medium, Hard) to each vulnerability.
+Include sample test accounts.
+Project Structure
+Organize code clearly.
+Add comments indicating where each vulnerability exists.
+Include setup instructions.
+Include database seed data.
+Important
+
+This application is for a local lab environment only and should never be deployed to production. The goal is to help security professionals practice OWASP WSTG testing techniques.

@@ -1,0 +1,1 @@
+- [Node.js built-in SQLite](node-sqlite.md) — use `node:sqlite` (Node 24+) instead of better-sqlite3; no native compilation needed
