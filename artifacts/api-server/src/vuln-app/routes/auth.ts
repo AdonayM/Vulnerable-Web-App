@@ -186,7 +186,7 @@ router.get("/logout", (req: Request, res: Response) => {
 
 // ─── PASSWORD RESET ──────────────────────────────────────────────────────────
 
-router.get("/password-reset", (req: Request, res: Response) => {
+router.get("/password-reset", (req: Request, res: Response): void => {
   const token = req.query.token as string;
   const userId = req.query.uid as string;
 
@@ -196,12 +196,12 @@ router.get("/password-reset", (req: Request, res: Response) => {
     const db = getDb();
     const user = db.prepare("SELECT * FROM users WHERE id = ? AND reset_token = ?").get(userId, token) as any;
     if (!user) {
-      return res.send(layout("Password Reset", `<div class="container mt-5">
+      res.send(layout("Password Reset", `<div class="container mt-5">
         <div class="alert alert-danger">Invalid or expired reset token.</div>
         <a href="/password-reset" class="btn btn-secondary">Try Again</a>
-      </div>`));
+      </div>`)); return;
     }
-    return res.send(layout("Set New Password", `
+    res.send(layout("Set New Password", `
       <div class="row justify-content-center mt-5"><div class="col-md-5">
         <div class="card shadow">
           <div class="card-header bg-dark text-white"><h5 class="mb-0">Set New Password</h5></div>
@@ -220,7 +220,7 @@ router.get("/password-reset", (req: Request, res: Response) => {
           </div>
         </div>
       </div></div>
-    `));
+    `)); return;
   }
 
   res.send(layout("Password Reset", `
@@ -245,14 +245,14 @@ router.get("/password-reset", (req: Request, res: Response) => {
   `));
 });
 
-router.post("/password-reset", (req: Request, res: Response) => {
+router.post("/password-reset", (req: Request, res: Response): void => {
   const uid = parseInt(req.body.uid);
   const db = getDb();
   const user = db.prepare("SELECT * FROM users WHERE id = ?").get(uid) as any;
   if (!user) {
-    return res.send(layout("Reset", `<div class="container mt-5">
+    res.send(layout("Reset", `<div class="container mt-5">
       <div class="alert alert-danger">No user with ID ${uid}</div>
-    </div>`));
+    </div>`)); return;
   }
 
   // [VULN: WEAK-RESET] Predictable token: userId + hardcoded string, base64-encoded

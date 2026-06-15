@@ -62,10 +62,10 @@ router.get("/config", (_req: Request, res: Response) => {
 // ─── DATABASE BACKUP ──────────────────────────────────────────────────────────
 
 // [VULN: EXPOSED-BACKUP] Full SQLite database downloadable — contains all passwords
-router.get("/backup/database.bak", (req: Request, res: Response) => {
+router.get("/backup/database.bak", (req: Request, res: Response): void => {
   const dbPath = path.join(process.cwd(), "vulnapp.db");
   if (!fs.existsSync(dbPath)) {
-    return res.status(404).send("Database not found. Start the app first to initialize the DB.");
+    res.status(404).send("Database not found. Start the app first to initialize the DB."); return;
   }
   // [VULN: EXPOSED-BACKUP] Database file (with plaintext passwords) served directly
   res.setHeader("Content-Type", "application/octet-stream");

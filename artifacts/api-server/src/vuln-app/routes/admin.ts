@@ -166,10 +166,10 @@ router.post("/admin/users/:id/role", (req: Request, res: Response) => {
   if (!session.userId) return res.redirect("/");
 
   const db = getDb();
-  db.prepare("UPDATE users SET role = ? WHERE id = ?").run(req.body.role, req.params.id);
+  db.prepare("UPDATE users SET role = ? WHERE id = ?").run(req.body.role, req.params.id as string);
 
   // Update session if user changed their own role
-  if (parseInt(req.params.id) === session.userId) {
+  if (parseInt(req.params.id as string) === session.userId) {
     session.role = req.body.role;
   }
 

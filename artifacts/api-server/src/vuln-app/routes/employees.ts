@@ -70,7 +70,7 @@ router.get("/employees", (req: Request, res: Response) => {
 
 // ─── EMPLOYEE PROFILE ────────────────────────────────────────────────────────
 
-router.get("/employees/:id", (req: Request, res: Response) => {
+router.get("/employees/:id", (req: Request, res: Response): void => {
   if (!requireAuth(req, res)) return;
 
   const db = getDb();
@@ -83,7 +83,7 @@ router.get("/employees/:id", (req: Request, res: Response) => {
   ).get(req.params.id) as any;
 
   if (!employee) {
-    return res.send(layout("Not Found", `<div class="alert alert-danger">Employee #${req.params.id} not found.</div>`, sessionUser));
+    res.send(layout("Not Found", `<div class="alert alert-danger">Employee #${req.params.id} not found.</div>`, sessionUser)); return;
   }
 
   // [VULN: XSS-STORED] Notes rendered directly without sanitization

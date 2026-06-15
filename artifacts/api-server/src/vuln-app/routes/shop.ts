@@ -148,7 +148,7 @@ router.get("/shop", (req: Request, res: Response) => {
 
 // ─── BUY ─────────────────────────────────────────────────────────────────────
 
-router.post("/shop/buy", (req: Request, res: Response) => {
+router.post("/shop/buy", (req: Request, res: Response): void => {
   if (!requireAuth(req, res)) return;
   const session = req.session as any;
 
@@ -165,10 +165,10 @@ router.post("/shop/buy", (req: Request, res: Response) => {
 
   if (balance < paidPrice && paidPrice > 0) {
     const user = { id: session.userId, username: session.username, role: session.role };
-    return res.send(layout("Insufficient Funds", `
+    res.send(layout("Insufficient Funds", `
       <div class="alert alert-danger">Insufficient balance. You have $${balance.toFixed(2)}, need $${paidPrice.toFixed(2)}.</div>
       <a href="/shop" class="btn btn-secondary">Back to Shop</a>
-    `, user));
+    `, user)); return;
   }
 
   db.prepare("UPDATE balances SET amount = amount - ? WHERE user_id = ?").run(Math.max(paidPrice, 0), session.userId);
@@ -192,7 +192,7 @@ router.post("/shop/buy", (req: Request, res: Response) => {
 
 // ─── COUPON ───────────────────────────────────────────────────────────────────
 
-router.post("/shop/coupon", (req: Request, res: Response) => {
+router.post("/shop/coupon", (req: Request, res: Response): void => {
   if (!requireAuth(req, res)) return;
   const session = req.session as any;
   const user = { id: session.userId, username: session.username, role: session.role };
@@ -203,16 +203,16 @@ router.post("/shop/coupon", (req: Request, res: Response) => {
   // [VULN: COUPON-ABUSE] Non-atomic: SELECT then UPDATE — concurrent requests can use same coupon multiple times
   const coupon = db.prepare("SELECT * FROM coupons WHERE code = ?").get(code) as any;
   if (!coupon) {
-    return res.send(layout("Coupon", `<div class="alert alert-danger">Invalid coupon code.</div><a href="/shop" class="btn btn-secondary">Back</a>`, user));
+    res.send(layout("Coupon", `<div class="alert alert-danger">Invalid coupon code.</div><a href="/shop" class="btn btn-secondary">Back</a>`, user)); return;
   }
 
   if (coupon.used_count >= coupon.max_uses) {
-    return res.send(layout("Coupon", `
+    res.send(layout("Coupon", `
       <div class="alert alert-warning">Coupon already used max times (${coupon.max_uses}).</div>
       <div class="alert alert-info"><strong>[VULN: COUPON-ABUSE]</strong>
         Send concurrent requests before the counter increments to reuse this coupon!</div>
       <a href="/shop" class="btn btn-secondary">Back</a>
-    `, user));
+    `, user)); return;
   }
 
   // Non-atomic: gap between check and update allows race condition
@@ -234,7 +234,7 @@ router.post("/shop/coupon", (req: Request, res: Response) => {
 
 // ─── BALANCE TRANSFER ────────────────────────────────────────────────────────
 
-router.post("/shop/transfer", (req: Request, res: Response) => {
+router.post("/shop/transfer", (req: Request, res: Response): void => {
   if (!requireAuth(req, res)) return;
   const session = req.session as any;
   const user = { id: session.userId, username: session.username, role: session.role };
@@ -246,15 +246,15 @@ router.post("/shop/transfer", (req: Request, res: Response) => {
   const fromBalance = (db.prepare("SELECT amount FROM balances WHERE user_id = ?").get(session.userId) as any)?.amount ?? 0;
 
   if (amount <= 0 || amount > fromBalance) {
-    return res.send(layout("Transfer", `
+    res.send(layout("Transfer", `
       <div class="alert alert-danger">Invalid amount. Balance: $${fromBalance.toFixed(2)}</div>
       <a href="/shop" class="btn btn-secondary">Back</a>
-    `, user));
+    `, user)); return;
   }
 
   const recipient = db.prepare("SELECT * FROM users WHERE username = ?").get(toUser) as any;
   if (!recipient) {
-    return res.send(layout("Transfer", `<div class="alert alert-danger">User not found.</div><a href="/shop" class="btn btn-secondary">Back</a>`, user));
+    res.send(layout("Transfer", `<div class="alert alert-danger">User not found.</div><a href="/shop" class="btn btn-secondary">Back</a>`, user)); return;
   }
 
   // [VULN: RACE-COND] No atomic transaction — two concurrent requests can both pass the balance check
